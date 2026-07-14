@@ -1,0 +1,19 @@
+name = "ionq-watchdesk"
+main = "src/worker.js"
+compatibility_date = "2026-07-14"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ionq-watchdesk"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+WATCHDESK_URL = "https://REPLACE_WITH_YOUR_WORKERS_DEV_URL/"
+WATCH_LOOKBACK_MINUTES = "1440"

@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IONQ Watchdesk</title>
+  <style>
+    :root {
+      --bg: #f5f6f3;
+      --panel: #ffffff;
+      --panel-2: #fbfcfa;
+      --line: #d9ded6;
+      --text: #17201b;
+      --muted: #66736b;
+      --accent: #0c756d;
+      --accent-soft: #dff2ee;
+      --warn: #9b5a00;
+      --danger: #a33b3b;
+      --ok: #147246;
+      --shadow: 0 10px 24px rgba(20, 34, 28, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    button, input, textarea { font: inherit; }
+    button {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+    button.ghost { background: var(--panel-2); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 230px minmax(420px, 1fr) 380px;
+    }
+
+    .side {
+      border-right: 1px solid var(--line);
+      background: var(--panel-2);
+      padding: 14px;
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      min-height: 100vh;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      letter-spacing: 0;
+    }
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-box {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: grid;
+      gap: 7px;
+    }
+    .tab {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      min-height: 38px;
+    }
+    .tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 700;
+      color: #064d47;
+    }
+    .count {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .side-actions {
+      display: grid;
+      gap: 7px;
+    }
+
+    .main {
+      min-width: 0;
+      height: 100vh;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      border-right: 1px solid var(--line);
+    }
+
+    .toolbar {
+      padding: 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      min-width: 0;
+      background: #fff;
+    }
+
+    .feed {
+      overflow: auto;
+      padding: 10px;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .priority-box {
+      border: 1px solid #d3a64a;
+      background: #fffaf0;
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+    .priority-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: #6f4a00;
+      font-weight: 700;
+    }
+    .priority-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .item {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px;
+      display: grid;
+      gap: 8px;
+    }
+    .item.active {
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+    .item.priority {
+      border-color: #dfb757;
+      background: #fffdf7;
+    }
+    .item-title {
+      font-weight: 700;
+      line-height: 1.42;
+      overflow-wrap: anywhere;
+    }
+    .item-title-original {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .badge {
+      border: 1px solid var(--line);
+      background: #f8f9f6;
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+    .item-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .posted {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .detail {
+      min-width: 0;
+      height: 100vh;
+      background: var(--panel-2);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .detail-head {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      display: grid;
+      gap: 8px;
+    }
+    .detail-head h2 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.42;
+      overflow-wrap: anywhere;
+    }
+    .detail-body {
+      overflow: auto;
+      padding: 14px;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 14px;
+    }
+    .url-box {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #f8f9f6;
+      padding: 9px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+      font-size: 12px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      resize: vertical;
+      line-height: 1.6;
+      background: #fff;
+      color: var(--text);
+    }
+    .stack { display: grid; gap: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+    .empty {
+      padding: 24px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .item.done { opacity: .5; }
+    .item.done .item-title { text-decoration: line-through; }
+    .age-tabs { display: flex; gap: 6px; }
+    .age-tabs button { padding: 4px 10px; font-size: 12px; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .side, .main, .detail {
+        height: auto;
+        min-height: auto;
+        border-right: 0;
+      }
+      .side { border-bottom: 1px solid var(--line); }
+      .main { border-bottom: 1px solid var(--line); }
+      .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { grid-template-columns: 1fr auto; }
+      .toolbar .wide { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="side">
+      <div class="brand">
+        <h1>IONQ Watchdesk</h1>
+        <p>最新ニュースの収集と投稿ネタのすみわけ管理</p>
+      </div>
+      <div class="status-box">
+        <div id="version">version: post-tier-20260710</div>
+        <div id="updated">updated: --</div>
+        <div id="endpoint">source: --</div>
+        <div id="summary">summary: --</div>
+      </div>
+      <div class="side-actions">
+        <button id="showAll" class="primary">最新ニュースを見る</button>
+        <button id="showPosted">投稿済みだけ見る</button>
+        <button id="hideUnreadable">GPTで読めない媒体を隠す</button>
+      </div>
+    </aside>
+
+    <section class="main">
+      <div class="toolbar">
+        <input id="search" class="search wide" type="search" placeholder="ニュース検索">
+        <button id="reload" class="primary">更新</button>
+        <button id="markAllPosted">表示中を全部投稿済み</button>
+        <button id="clearPosted" class="ghost">投稿済みクリア</button>
+      </div>
+      <div class="toolbar">
+        <div class="age-tabs wide">
+          <button id="age24" class="primary" type="button">24h</button>
+          <button id="age48" type="button">48h</button>
+          <button id="age72" type="button">72h</button>
+          <button id="age168" type="button">7日</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="age-tabs wide">
+          <span class="muted" style="align-self:center;">投稿ネタ:</span>
+          <button id="tierAll" class="primary" type="button">全部</button>
+          <button id="tier0" type="button">◎最優先</button>
+          <button id="tier1" type="button">◯検討</button>
+          <button id="tier2" type="button">△参考</button>
+        </div>
+      </div>
+      <div id="feed" class="feed"></div>
+    </section>
+
+    <section class="detail">
+      <div id="detailHead" class="detail-head">
+        <h2>ニュースを選択</h2>
+        <div class="muted">記事URLをGPTsへ渡して、深掘りレポートを作る運用に戻します。</div>
+      </div>
+      <div class="detail-body">
+        <div class="card">
+          <h3>GPTs用コピー</h3>
+          <textarea id="gptsText" readonly>左のニュースを選択してください。</textarea>
+          <div class="row">
+            <button id="copyGpts" class="primary">GPTs用テキストをコピー</button>
+            <button id="openGpts">GPTsを開く</button>
+            <button id="copyUrl">URLだけコピー</button>
+            <button id="openUrl">元記事を開く</button>
+            <button id="blockSource" class="ghost">この媒体は読めなかった</button>
+          </div>
+          <div id="copyStatus" class="muted">待機中</div>
+        </div>
+
+        <div class="card">
+          <h3>運用メモ</h3>
+          <div class="muted">このサイトは集計が主役。レポート作成はGPTsに任せます。</div>
+          <div class="muted">古い記事は自動で落とし、48時間以内の情報だけを表示します。</div>
+          <div class="muted">投稿済みチェックは「元ネタに対して投稿したか」を管理するために使います。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const APP_VERSION = "cloudflare-20260714";
+    const PUBLIC_ORIGIN = "";
+    const GPTS_URL = "https://chatgpt.com/g/g-6a41a5264e6081918db223a3b8a4d808-liang-zi-rehoto";
+    const DEFAULT_MAX_AGE_HOURS = 24;
+    const isLocalPreview = location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost";
+    const API = "";
+    const latestEndpoint = "/api/latest-ionq";
+    const postedEndpoint = "/api/posted";
+
+    const state = {
+      rawItems: [],
+      items: [],
+      posted: new Set(loadLocalPosted()),
+      selectedId: "",
+      view: "all",
+      query: "",
+      maxAgeHours: DEFAULT_MAX_AGE_HOURS,
+      tier: "all",
+      blockedSources: new Set(),
+      allowedSources: new Set(),
+      hideUnreadable: localStorage.getItem("ionq-hide-unreadable") === "1"
+    };
+
+    const el = {
+      updated: document.getElementById("updated"),
+      endpoint: document.getElementById("endpoint"),
+      summary: document.getElementById("summary"),
+      showAll: document.getElementById("showAll"),
+      showPosted: document.getElementById("showPosted"),
+      hideUnreadable: document.getElementById("hideUnreadable"),
+      blockSource: document.getElementById("blockSource"),
+      feed: document.getElementById("feed"),
+      search: document.getElementById("search"),
+      reload: document.getElementById("reload"),
+      markAllPosted: document.getElementById("markAllPosted"),
+      clearPosted: document.getElementById("clearPosted"),
+      detailHead: document.getElementById("detailHead"),
+      gptsText: document.getElementById("gptsText"),
+      copyGpts: document.getElementById("copyGpts"),
+      openGpts: document.getElementById("openGpts"),
+      copyUrl: document.getElementById("copyUrl"),
+      openUrl: document.getElementById("openUrl"),
+      copyStatus: document.getElementById("copyStatus"),
+      age24: document.getElementById("age24"),
+      age48: document.getElementById("age48"),
+      age72: document.getElementById("age72"),
+      age168: document.getElementById("age168"),
+      tierAll: document.getElementById("tierAll"),
+      tier0: document.getElementById("tier0"),
+      tier1: document.getElementById("tier1"),
+      tier2: document.getElementById("tier2")
+    };
+
+    init();
+
+    function init() {
+      document.getElementById("version").textContent = "version: " + APP_VERSION;
+      el.endpoint.textContent = "source: " + latestEndpoint;
+      bindEvents();
+      loadPostedFromServer();
+      refresh();
+      setInterval(refresh, 60000);
+      // 投稿済み状態も定期同期(別端末での変更・クリアを取り込む)
+      setInterval(loadPostedFromServer, 60000);
+    }
+
+    function bindEvents() {
+      el.reload.addEventListener("click", refresh);
+      el.search.addEventListener("input", function () {
+        state.query = el.search.value.trim().toLowerCase();
+        renderFeed();
+      });
+      el.copyGpts.addEventListener("click", copyGptsText);
+      el.openGpts.addEventListener("click", copyAndOpenGpts);
+      el.copyUrl.addEventListener("click", copySelectedUrl);
+      el.openUrl.addEventListener("click", openSelectedUrl);
+      el.markAllPosted.addEventListener("click", markAllPosted);
+      el.clearPosted.addEventListener("click", clearPosted);
+      el.hideUnreadable.addEventListener("click", function () {
+        state.hideUnreadable = !state.hideUnreadable;
+        localStorage.setItem("ionq-hide-unreadable", state.hideUnreadable ? "1" : "0");
+        updateViewButtons();
+        renderFeed();
+      });
+      el.blockSource.addEventListener("click", toggleBlockedSource);
+      [[el.age24, 24], [el.age48, 48], [el.age72, 72], [el.age168, 168]].forEach(function (pair) {
+        pair[0].addEventListener("click", function () { setMaxAge(pair[1]); });
+      });
+      [[el.tierAll, "all"], [el.tier0, 0], [el.tier1, 1], [el.tier2, 2]].forEach(function (pair) {
+        pair[0].addEventListener("click", function () { setTier(pair[1]); });
+      });
+      el.showAll.addEventListener("click", function () {
+        state.view = "all";
+        updateViewButtons();
+        renderFeed();
+      });
+      el.showPosted.addEventListener("click", function () {
+        state.view = "posted";
+        updateViewButtons();
+        renderFeed();
+      });
+    }
+
+    async function refresh() {
+      el.updated.textContent = "updated: loading";
+      try {
+        const data = await fetchJson(latestEndpoint, 12000);
+        state.rawItems = extractItems(data);
+        applyAgeFilter();
+        const cachedAt = data.cachedAt || data.updatedAt || new Date().toISOString();
+        const cacheNote = data.cacheStatus === "hit" ? "" :
+          data.cacheStatus === "stale_fallback" ? " (キャッシュ古/軽量応答)" :
+          data.cacheStatus === "miss_fallback" ? " (初回/軽量応答)" : "";
+        el.updated.textContent = "updated: " + formatTime(cachedAt) + cacheNote;
+        updateViewButtons();
+        renderFeed();
+        if (!state.selectedId && state.items.length) selectItem(state.items[0].id);
+      } catch (error) {
+        el.updated.textContent = "updated: failed";
+        el.summary.textContent = "summary: fetch failed";
+        el.feed.innerHTML = errorBox("速報取得に失敗しました", error.message, latestEndpoint);
+      }
+    }
+
+    // 新形式(data.items: バックエンドで正規化・ID付与済み)を優先。
+    // 旧形式のレスポンスが来た場合のフォールバックも残す。
+    function extractItems(data) {
+      if (Array.isArray(data.items)) return data.items;
+      const rows = [];
+      addRows(rows, data.officialNews, "ir", "最新IR", "IR");
+      addRows(rows, data.sec, "sec", "重要SEC", "SEC");
+      addRows(rows, data.marketNews, "news", "IONQ NEWS", "NEWS");
+      addRows(rows, data.quantumNews, "quantum", "量子業界", "QNEWS");
+      addRows(rows, data.competitorSec, "competitor", "競合SEC", "CSEC");
+      addRows(rows, data.competitorNews, "competitor", "競合NEWS", "CNEWS");
+      return rows;
+    }
+
+    function setMaxAge(hours) {
+      state.maxAgeHours = hours;
+      [[el.age24, 24], [el.age48, 48], [el.age72, 72], [el.age168, 168]].forEach(function (pair) {
+        pair[0].className = state.maxAgeHours === pair[1] ? "primary" : "";
+      });
+      applyAgeFilter();
+      updateViewButtons();
+      renderFeed();
+    }
+
+    function setTier(tier) {
+      state.tier = tier;
+      [[el.tierAll, "all"], [el.tier0, 0], [el.tier1, 1], [el.tier2, 2]].forEach(function (pair) {
+        pair[0].className = state.tier === pair[1] ? "primary" : "";
+      });
+      renderFeed();
+    }
+
+    // ============================================================
+    // 投稿ネタのすみわけ(2週間の運用分析で反応が良かった順に3分類)。
+    // ◎最優先: IonQ直結の株価材料(受注・決算・買収・アナリスト・IR/SEC)
+    //          → 反応・拡散が最も大きい。積極的に投稿。
+    // ◯検討  : 競合の重要ニュース・政策・他社の決算/資金 など株価材料。
+    //          → IonQ文脈を添えて選んで投稿。
+    // △参考  : 技術・研究・学術・一般業界 → 反応薄。自分の情報収集用。
+    // ============================================================
+    function postTier(item) {
+      const text = signalText(item);
+      const ionqDirect = item.category === "ir" || item.category === "sec" || /\bionq\b|\$ionq/.test(text);
+      const moving = isMarketMovingCandidate(item);
+      if (ionqDirect && moving) return 0;
+      if (ionqDirect || moving) return 1;
+      return 2;
+    }
+
+    const TIER_META = {
+      0: { label: "◎最優先", border: "#0c756d", color: "#0c756d", bg: "#dff2ee" },
+      1: { label: "◯検討", border: "#4a76d3", color: "#2f52a0", bg: "#eaf0fb" },
+      2: { label: "△参考", border: "#c9cec6", color: "#8a938a", bg: "#f4f6f2" }
+    };
+
+    function renderTierBadge(item) {
+      const m = TIER_META[postTier(item)];
+      return "<span class=\"badge\" style=\"border-color:" + m.border + ";color:" + m.color + ";background:" + m.bg + ";font-weight:700;\">" + m.label + "</span>";
+    }
+
+    function applyAgeFilter() {
+      rebuildSimilarityIndex();
+      refreshSimilarPostedFlags();
+      const seenIds = new Set();
+      const valid = state.rawItems.filter(function (item) {
+        if (!(item.title || item.url)) return false;
+        if (isExcludedSource(item)) return false;
+        if (item.id && seenIds.has(item.id)) return false;
+        if (item.id) seenIds.add(item.id);
+        return true;
+      });
+      const fresh = valid.filter(isFreshItem).sort(function (a, b) {
+        return Date.parse(b.publishedAt || b.acceptedAt || 0) - Date.parse(a.publishedAt || a.acceptedAt || 0);
+      });
+      state.items = groupSimilarItems(fresh);
+      renderSummary(buildStats(valid, fresh));
+    }
+
+    // 同じニュースの言い換え転載を1枚のカードにまとめる。
+    // 代表 = 最新の1件。残りはgroupItemsに保持し、チェックは全員に連動する。
+    function groupSimilarItems(items) {
+      const parent = items.map(function (_, i) { return i; });
+      function find(x) {
+        while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+        return x;
+      }
+      for (let i = 0; i < items.length; i += 1) {
+        if (items[i].form) continue;
+        for (let j = i + 1; j < items.length; j += 1) {
+          if (items[j].form) continue;
+          if (find(i) === find(j)) continue;
+          if (isSimilarNews(items[i], items[j])) parent[find(j)] = find(i);
+        }
+      }
+      const groups = new Map();
+      const reps = [];
+      items.forEach(function (item, i) {
+        const root = find(i);
+        if (!groups.has(root)) {
+          groups.set(root, item);
+          item.groupItems = [item];
+          reps.push(item);
+        } else {
+          groups.get(root).groupItems.push(item);
+        }
+      });
+      return reps;
+    }
+
+    function groupSources(item) {
+      const list = (item.groupItems || [item]).map(function (m) { return m.source; }).filter(Boolean);
+      const uniq = Array.from(new Set(list));
+      return uniq.slice(0, 3).join(" / ") + (uniq.length > 3 ? " 他" : "");
+    }
+
+    function addRows(rows, list, category, label, type) {
+      (list || []).forEach(function (raw) {
+        const title = raw.title || [raw.ticker, raw.form, raw.description].filter(Boolean).join(" ");
+        const source = raw.source || raw.companyName || raw.ticker || label;
+        const publishedAt = raw.publishedAt || raw.acceptedAt || raw.filingDate || raw.reportDate || "";
+        const url = raw.url || "";
+        rows.push(Object.assign({}, raw, {
+          id: stableId({ form: raw.form, url: url, title: title }),
+          legacyId: legacyStableId({ type: type, form: raw.form, url: url, title: title }),
+          category: category,
+          label: label,
+          type: type,
+          title: title,
+          titleJa: raw.titleJa || raw.translatedTitle || "",
+          source: source,
+          publishedAt: publishedAt,
+          url: url
+        }));
+      });
+    }
+
+    function updateViewButtons() {
+      el.showAll.className = state.view === "all" ? "primary" : "";
+      el.showPosted.className = state.view === "posted" ? "primary" : "";
+      el.hideUnreadable.className = state.hideUnreadable ? "primary" : "";
+      const unreadableCount = state.items.filter(itemUnreadable).length;
+      el.hideUnreadable.textContent = (state.hideUnreadable ? "読めない媒体を表示に戻す" : "GPTで読めない媒体を隠す") + " (" + unreadableCount + ")";
+      const posted = countPosted();
+      const unposted = state.items.length - posted;
+      el.showAll.textContent = "最新ニュースを見る (未投稿 " + unposted + ")";
+      el.showPosted.textContent = "投稿済みだけ見る (" + posted + ")";
+    }
+
+    function countPosted() {
+      return state.items.filter(function (item) { return isPosted(item); }).length;
+    }
+
+    function buildStats(valid, fresh) {
+      const stats = {
+        total: valid.length,
+        fresh: fresh.length,
+        old: Math.max(0, valid.length - fresh.length),
+        byCategory: {}
+      };
+      valid.forEach(function (item) {
+        if (!stats.byCategory[item.category]) {
+          stats.byCategory[item.category] = { total: 0, fresh: 0 };
+        }
+        stats.byCategory[item.category].total += 1;
+      });
+      fresh.forEach(function (item) {
+        if (!stats.byCategory[item.category]) {
+          stats.byCategory[item.category] = { total: 0, fresh: 0 };
+        }
+        stats.byCategory[item.category].fresh += 1;
+      });
+      return stats;
+    }
+
+    function renderSummary(stats) {
+      if (!stats) {
+        el.summary.textContent = "summary: --";
+        return;
+      }
+      const parts = [
+        "取得 " + stats.total + "件",
+        state.maxAgeHours + "h " + stats.fresh + "件",
+        "除外 " + stats.old + "件"
+      ];
+      el.summary.textContent = "summary: " + parts.join(" / ");
+    }
+
+    function renderFeed() {
+      const items = filteredItems();
+      const priorityItems = state.items
+        .filter(function (item) { return postTier(item) === 0 && !isPosted(item); })
+        .slice(0, 5);
+
+      el.feed.innerHTML = "";
+      appendPriorityBox(priorityItems);
+
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = [
+          "<div>" + state.maxAgeHours + "時間以内の表示対象ニュースはありません。</div>",
+          "<div class=\"muted\">上の 24h / 48h / 72h / 7日 で期間を、投稿ネタで区分を切り替えられます。</div>"
+        ].join("");
+        el.feed.appendChild(empty);
+        return;
+      }
+
+      items.forEach(function (item) { appendItemCard(el.feed, item, false); });
+    }
+
+    function appendPriorityBox(priorityItems) {
+      if (!priorityItems.length) return;
+      const box = document.createElement("section");
+      box.className = "priority-box";
+      box.innerHTML = [
+        "<div class=\"priority-head\"><span>投稿優先ニュース</span><span class=\"count\">" + priorityItems.length + "</span></div>",
+        "<div class=\"priority-list\"></div>"
+      ].join("");
+      const list = box.querySelector(".priority-list");
+      priorityItems.forEach(function (item) { appendItemCard(list, item, true); });
+      el.feed.appendChild(box);
+    }
+
+    function appendItemCard(parent, item, priority) {
+      const card = document.createElement("article");
+      const done = isPosted(item);
+      card.className = "item" + (priority ? " priority" : "") + (item.id === state.selectedId ? " active" : "") + (done ? " done" : "");
+      card.innerHTML = [
+        "<div class=\"item-title\">" + escapeHtml(displayTitle(item)) + "</div>",
+        item.titleJa ? "<div class=\"item-title-original\">" + escapeHtml(item.title) + "</div>" : "",
+        "<div class=\"meta\">",
+        renderTierBadge(item),
+        "<span class=\"badge\">" + escapeHtml(item.label) + "</span>",
+        (item.groupItems && item.groupItems.length > 1 ? "<span class=\"badge\">同ニュース×" + item.groupItems.length + "</span>" : ""),
+        (itemUnreadable(item) ? "<span class=\"badge\" style=\"border-color:#d3a64a;color:#9b5a00;\">GPT読取難</span>" : ""),
+        (isUntranslated(item) ? "<span class=\"badge\">翻訳待ち</span>" : ""),
+        renderSignalBadges(item),
+        item.form ? "<span class=\"badge\">" + escapeHtml(item.form) + "</span>" : "",
+        "<span>" + escapeHtml(groupSources(item)) + "</span>",
+        "<span>" + escapeHtml(formatTime(item.publishedAt)) + "</span>",
+        "</div>",
+        "<div class=\"item-actions\">",
+        "<label class=\"posted\"><input type=\"checkbox\" " + (done ? "checked" : "") + ">投稿済み</label>",
+        "<div class=\"row\"><button type=\"button\" data-act=\"open-gpts\" class=\"primary\">GPTs\u3092\u958b\u304f</button><button type=\"button\" data-act=\"select\">\u9078\u629e</button></div>",
+        "</div>"
+      ].join("");
+
+      card.querySelector("[data-act='select']").addEventListener("click", function () { selectItem(item.id); });
+      card.querySelector("[data-act='open-gpts']").addEventListener("click", function () {
+        selectItem(item.id);
+        copyAndOpenGpts();
+      });
+      card.querySelector("input").addEventListener("change", function (event) {
+        setPosted(item, event.target.checked);
+      });
+      card.addEventListener("dblclick", function () { selectItem(item.id); });
+      parent.appendChild(card);
+    }
+
+    function filteredItems() {
+      return state.items.filter(function (item) {
+        if (state.view === "posted" && !isPosted(item)) return false;
+        if (state.hideUnreadable && itemUnreadable(item)) return false;
+        if (state.tier !== "all" && postTier(item) !== state.tier) return false;
+        if (!state.query) return true;
+        return [item.title, item.titleJa, item.source, item.label, item.form, item.ticker].join(" ").toLowerCase().includes(state.query);
+      });
+    }
+
+    function selectItem(id) {
+      const item = findItem(id);
+      if (!item) return;
+      state.selectedId = id;
+      el.detailHead.innerHTML = [
+        "<h2>" + escapeHtml(displayTitle(item)) + "</h2>",
+        item.titleJa ? "<div class=\"item-title-original\">" + escapeHtml(item.title) + "</div>" : "",
+        "<div class=\"meta\">",
+        renderTierBadge(item),
+        "<span class=\"badge\">" + escapeHtml(item.label) + "</span>",
+        (item.groupItems && item.groupItems.length > 1 ? "<span class=\"badge\">同ニュース×" + item.groupItems.length + "</span>" : ""),
+        renderSignalBadges(item),
+        item.form ? "<span class=\"badge\">" + escapeHtml(item.form) + "</span>" : "",
+        "<span>" + escapeHtml(groupSources(item)) + "</span>",
+        "<span>" + escapeHtml(formatTime(item.publishedAt)) + "</span>",
+        "</div>",
+        item.url ? "<div class=\"url-box\">" + escapeHtml(item.url) + "</div>" : "<div class=\"warn\">URLなし</div>"
+      ].join("");
+      el.gptsText.value = buildGptsText(item);
+      el.copyStatus.textContent = "選択中";
+      updateBlockSourceButton(item);
+      renderFeed();
+    }
+
+    function displayTitle(item) {
+      return item.titleJa || item.title || "";
+    }
+
+    function isUntranslated(item) {
+      if (item.titleJa) return false;
+      const text = String(item.title || "");
+      return text && !/[ぁ-んァ-ヶ一-龠]/.test(text);
+    }
+
+    function buildGptsText(item) {
+      return [
+        item.url || "",
+        "title: " + (item.title || ""),
+        "source: " + (item.source || ""),
+        "type: " + (item.label || item.type || ""),
+        "補足: URLがBOT対策などで開けない場合は、タイトルと出典でWeb検索して本文を確認してから書くこと。"
+      ].filter(Boolean).join("\n");
+    }
+
+    async function copyGptsText() {
+      const item = selectedItem();
+      if (!item) return;
+      await copyText(buildGptsText(item));
+      el.copyStatus.innerHTML = "<span class=\"ok\">GPTs用テキストをコピーしました</span>";
+    }
+
+    async function copyAndOpenGpts() {
+      const item = selectedItem();
+      if (!item) return;
+      await copyText(buildGptsText(item));
+      el.copyStatus.innerHTML = "<span class=\"ok\">GPTs用テキストをコピーしてChatGPTを開きました</span>";
+      window.open(GPTS_URL, "_blank", "noopener,noreferrer");
+    }
+    async function copySelectedUrl() {
+      const item = selectedItem();
+      if (!item) return;
+      await copyText(item.url || "");
+      el.copyStatus.innerHTML = "<span class=\"ok\">URLをコピーしました</span>";
+    }
+
+    function openSelectedUrl() {
+      const item = selectedItem();
+      if (!item || !item.url) return;
+      window.open(item.url, "_blank", "noopener,noreferrer");
+    }
+
+    function selectedItem() {
+      const item = findItem(state.selectedId);
+      if (!item) {
+        el.copyStatus.innerHTML = "<span class=\"warn\">先にニュースを選択してください</span>";
+        return null;
+      }
+      if (!item.url) {
+        el.copyStatus.innerHTML = "<span class=\"warn\">このニュースにはURLがありません</span>";
+        return null;
+      }
+      return item;
+    }
+
+    function findItem(id) {
+      return state.items.find(function (item) { return item.id === id; });
+    }
+
+    // ============================================================
+    // 投稿済み同期: サーバー(Blobs・IDごとの個別キー)を唯一の正とする。
+    // pendingOps = まだサーバー反映が確定していないローカル操作。
+    // 定期同期がサーバー状態で置き換える際も、pending分は上書きしない。
+    // これで「操作した直後に同期が走って元に戻る」チラつきを防ぐ。
+    // ============================================================
+    const pendingOps = new Map(); // id -> 望みの状態(true/false)
+
+    async function loadPostedFromServer() {
+      await flushPendingOps();
+      try {
+        const data = await fetchJson(postedEndpoint, 8000);
+        if (data.ok && Array.isArray(data.blockedSources)) {
+          state.blockedSources = new Set(data.blockedSources.map(normalizeSourceKey));
+          state.allowedSources = new Set((data.allowedSources || []).map(normalizeSourceKey));
+        }
+        if (data.ok && Array.isArray(data.ids)) {
+          replacePosted(data.ids);
+        }
+      } catch (error) {
+        // サーバーに届かない時だけローカルの控えで表示を維持する
+      }
+    }
+
+    // 送信に失敗して残っている操作を再送する(60秒ごとの同期時に呼ばれる)。
+    // pendingOpsは「表示の保護」だけでなく「送信待ちキュー」を兼ねる。
+    async function flushPendingOps() {
+      if (!pendingOps.size) return;
+      const add = [];
+      const del = [];
+      pendingOps.forEach(function (want, id) { (want ? add : del).push(id); });
+      try {
+        if (add.length) {
+          const response = await fetch(postedEndpoint, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ ids: add, posted: true })
+          });
+          if (response.ok) add.forEach(function (id) { pendingOps.delete(id); });
+        }
+        if (del.length) {
+          const response = await fetch(postedEndpoint, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ ids: del, posted: false })
+          });
+          if (response.ok) del.forEach(function (id) { pendingOps.delete(id); });
+        }
+      } catch (error) {
+        // まだ届かない。次の同期で再挑戦する。
+      }
+    }
+
+    function replacePosted(ids) {
+      const next = new Set(ids.map(String));
+      // 飛行中の操作はサーバーより新しい意思なので優先する
+      pendingOps.forEach(function (want, id) {
+        if (want) next.add(id);
+        else next.delete(id);
+      });
+      state.posted = next;
+      saveLocalPosted();
+      refreshSimilarPostedFlags();
+      updateViewButtons();
+      renderFeed();
+    }
+
+    async function setPosted(item, posted) {
+      // グループ全員 + rawItems内の類似記事(48h外や後着分)にも同じチェックを連動させる。
+      const targets = (item.groupItems || [item]).slice();
+      state.rawItems.forEach(function (other) {
+        if (targets.indexOf(other) < 0 && other.id !== item.id && isSimilarNews(item, other)) targets.push(other);
+      });
+      // 新旧両方のIDを一緒に更新する。旧IDを消さないと、
+      // 過去に旧IDで付けたチェックを外しても同期で復活してしまう。
+      const idSet = new Set();
+      targets.forEach(function (target) {
+        [target.id, target.legacyId].forEach(function (id) { if (id) idSet.add(id); });
+      });
+      const ids = Array.from(idSet);
+      // 先にローカルへ反映(体感を速く)し、確定まではpendingで保護
+      ids.forEach(function (id) {
+        pendingOps.set(id, posted);
+        if (posted) state.posted.add(id);
+        else state.posted.delete(id);
+      });
+      saveLocalPosted();
+      refreshSimilarPostedFlags();
+      updateViewButtons();
+      renderFeed();
+      try {
+        const response = await fetch(postedEndpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ids: ids, posted: posted })
+        });
+        if (response.ok) ids.forEach(function (id) { pendingOps.delete(id); });
+      } catch (error) {
+        // 失敗時はpendingに残し、次の同期でも意思を優先し続ける
+      }
+    }
+
+    // 表示中(検索・期間タブ適用後)の未チェック記事を一括で投稿済みにする。
+    // 「ここまでは確認済み、以降の新着だけ見たい」用。
+    async function markAllPosted() {
+      const targets = filteredItems().filter(function (item) { return !isPosted(item); });
+      if (!targets.length) {
+        el.copyStatus.innerHTML = "<span class=\"warn\">表示中に未チェックの記事はありません</span>";
+        return;
+      }
+      if (!confirm("表示中の未チェック " + targets.length + " 件をすべて投稿済みにします。よろしいですか？")) return;
+      const idSet = new Set();
+      targets.forEach(function (target) {
+        (target.groupItems || [target]).forEach(function (member) {
+          [member.id, member.legacyId].forEach(function (id) { if (id) idSet.add(id); });
+        });
+      });
+      const ids = Array.from(idSet);
+      ids.forEach(function (id) {
+        pendingOps.set(id, true);
+        state.posted.add(id);
+      });
+      saveLocalPosted();
+      refreshSimilarPostedFlags();
+      updateViewButtons();
+      renderFeed();
+      el.copyStatus.innerHTML = "<span class=\"ok\">" + targets.length + " 件を投稿済みにしました(同期中)</span>";
+      // サーバー書き込みは1回のPOSTだと件数が多い時に関数タイムアウトの恐れが
+      // あるため、40IDずつに分けて送る。失敗した分はpendingが守る。
+      try {
+        for (let i = 0; i < ids.length; i += 40) {
+          const chunk = ids.slice(i, i + 40);
+          const response = await fetch(postedEndpoint, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ ids: chunk, posted: true })
+          });
+          if (response.ok) chunk.forEach(function (id) { pendingOps.delete(id); });
+        }
+        el.copyStatus.innerHTML = "<span class=\"ok\">" + targets.length + " 件を投稿済みにしました</span>";
+      } catch (error) {
+        el.copyStatus.innerHTML = "<span class=\"warn\">一部の同期に失敗(60秒後の自動同期で再送されます)</span>";
+      }
+    }
+
+    async function clearPosted() {
+      if (!confirm("投稿済みチェックを全端末で全消去します。よろしいですか？")) return;
+      pendingOps.clear();
+      state.posted.clear();
+      saveLocalPosted();
+      refreshSimilarPostedFlags();
+      updateViewButtons();
+      renderFeed();
+      try {
+        // サーバー側もクリアしないと次回同期で復活してしまう
+        const response = await fetch(postedEndpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ clear: true })
+        });
+        const data = await response.json();
+        if (data.ok && Array.isArray(data.ids)) replacePosted(data.ids);
+      } catch (error) {
+        // Local state is enough if shared state is unavailable.
+      }
+    }
+
+    async function fetchJson(url, timeoutMs) {
+      const response = await fetchWithTimeout(url, { cache: "no-store" }, timeoutMs);
+      const text = await response.text();
+      if (!response.ok) throw new Error("HTTP " + response.status + ": " + text.slice(0, 120));
+      try {
+        return JSON.parse(text);
+      } catch (error) {
+        throw new Error("JSONではない応答: " + text.slice(0, 120));
+      }
+    }
+
+    async function fetchWithTimeout(url, options, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+      try {
+        return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+      } catch (error) {
+        if (error.name === "AbortError") throw new Error("タイムアウト: " + url);
+        throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+
+    function loadLocalPosted() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("ionq-collector-posted") || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveLocalPosted() {
+      localStorage.setItem("ionq-collector-posted", JSON.stringify(Array.from(state.posted).slice(-1000)));
+    }
+
+    // ============================================================
+    // 統一ID: watch-ionq.js / latest-ionq.js のstableIdと完全に同じロジック。
+    // 片方を変えるときは必ず3ファイル同時に変えること。
+    // typeをIDに含めない: 同じ記事が別カテゴリ(NEWS/QNEWS/IR/CNEWS)で
+    // 取れても同一IDになり、投稿済みチェックがカテゴリをまたいで効く。
+    // ============================================================
+    function stableId(item) {
+      const basis = item.form
+        ? "F|" + String(item.url || item.title || "")
+        : "N|" + normalizeSignatureV2(item.title);
+      return "u" + fnvHash(basis);
+    }
+
+    // 旧ID(type込み)。サーバーに残っている過去の投稿済みチェックを
+    // 引き継ぐためだけに残す。新規チェックは新IDで保存される。
+    function legacyStableId(item) {
+      const basis = item.form
+        ? String(item.type || "") + "|" + String(item.url || item.title || "")
+        : String(item.type || "") + "|" + normalizeSignature(item.title);
+      return "n" + fnvHash(basis);
+    }
+
+    function fnvHash(basis) {
+      let hash = 2166136261;
+      for (let i = 0; i < basis.length; i += 1) {
+        hash ^= basis.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16);
+    }
+
+    function isPosted(item) {
+      if (isDirectlyPosted(item) || item.similarPosted) return true;
+      return Boolean(item.groupItems) && item.groupItems.some(function (member) {
+        return isDirectlyPosted(member) || member.similarPosted;
+      });
+    }
+
+    function normalizeSignature(text) {
+      return String(text || "")
+        .toLowerCase()
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/\s+-\s+[^-|]+$/g, "")
+        .replace(/[\s　]+/g, " ")
+        .trim();
+    }
+
+    // 新IDの基礎になる正規化(V2)。"IonQ (IONQ) Launches..." と "IonQ Launches..." の
+    // ようなティッカー括弧だけの差を吸収する。legacyStableIdは旧normalizeSignatureのまま
+    // にすること(過去チェックの引き継ぎ用なので変えてはいけない)。
+    function normalizeSignatureV2(text) {
+      return String(text || "")
+        .toLowerCase()
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/\s+-\s+[^-|]+$/g, "")
+        .replace(/\((?:nyse|nasdaq|otcmkts|otc|asx)?[:\s]*[a-z]{1,6}\)/g, " ")
+        .replace(/[\s　]+/g, " ")
+        .trim();
+    }
+
+    // ============================================================
+    // 類似記事の同一視: 同じニュースを別メディアが言い換えた記事は
+    // 別IDになるため、次の条件が全部揃ったら同じニュースとみなす。
+    //   1. 銘柄の組み合わせが同一(単語境界つき判定)
+    //   2. アンカー(全大文字の固有名詞や数値)が両方にあるなら最低1つ共通
+    //   3. 重み付きタイトル類似度 >= 0.22(珍しい単語の一致を重く数える)
+    //      または 素の語彙一致率 >= 0.5
+    // これで「Rigetti版とIonQ版の定型記事」「(WDAY)と(AGYS)の同型見出し」は
+    // 混ざらず、言い換え転載(Qolab調達×4媒体など)は統合される。
+    // watch-ionq.js にも同じロジックあり。変更時は両方同時に。
+    // ============================================================
+    const TITLE_STOPWORDS = new Set(["the", "a", "an", "of", "to", "in", "on", "for", "and", "or", "is", "are", "as", "at", "its", "with", "by", "from"]);
+    const TICKER_PATTERNS = [
+      ["ionq", /\bionq\b/],
+      ["rgti", /\brigetti\b|\brgti\b/],
+      ["qbts", /\bd-wave\b|\bdwave\b|\bqbts\b/],
+      ["qubt", /\bqubt\b|\bquantum computing inc\b/],
+      ["skyt", /\bskywater\b|\bskyt\b/],
+      ["quantinuum", /\bquantinuum\b/],
+      ["ibm", /\bibm\b/],
+      ["googl", /\bgoogle\b|\balphabet\b/],
+      ["msft", /\bmicrosoft\b/],
+      ["amzn", /\bamazon\b|\baws\b/],
+      ["nvda", /\bnvidia\b|\bnvda\b/],
+      ["hon", /\bhoneywell\b/],
+      ["archer", /\barcher\b/]
+    ];
+
+    function tickerKey(title) {
+      const text = normalizeSignatureV2(title);
+      return TICKER_PATTERNS.filter(function (p) { return p[1].test(text); }).map(function (p) { return p[0]; }).join(",");
+    }
+
+    function titleTokens(title) {
+      const text = normalizeSignatureV2(title)
+        .replace(/\$\s*(\d[\d,.]*)\s*(million|billion|m\b|b\b)?/g, function (s, n, u) { return " " + n.replace(/,/g, "") + (u ? u[0] : "") + " "; })
+        .replace(/(\d[\d,.]*)\s*(million|billion)/g, function (s, n, u) { return " " + n.replace(/,/g, "") + u[0] + " "; })
+        .replace(/[^a-z0-9\s%.]/g, " ");
+      const set = new Set();
+      text.split(/\s+/).forEach(function (word) {
+        if (word && word.length > 1 && !TITLE_STOPWORDS.has(word)) set.add(word);
+      });
+      return set;
+    }
+
+    // アンカー = 全大文字の固有名詞(NSF, QBTS, ERASE, WDAY等)と数値(54.2m, 9.2%等)。
+    // 「見出しの型は同じで対象が違う」記事を弾くための決め手になる。
+    function anchorTokens(title, tokens) {
+      const set = new Set();
+      String(title || "").replace(/\s+-\s+[^-|]+$/, "").split(/[^A-Za-z0-9$%.,-]+/).forEach(function (word) {
+        const w = word.replace(/[.,]+$/, "");
+        if (/[A-Z]{2}/.test(w) && /^[A-Z0-9$%.-]+$/.test(w) && w.length > 1) set.add(w.toLowerCase());
+      });
+      tokens.forEach(function (word) { if (/\d/.test(word)) set.add(word); });
+      return set;
+    }
+
+    // rawItems更新のたびに再構築する類似度インデックス
+    // (df = 各単語が何記事に出るか。珍しい単語ほど一致の重みが大きい)
+    const simIndex = { df: new Map(), toks: new Map(), anchors: new Map() };
+
+    function rebuildSimilarityIndex() {
+      simIndex.df = new Map();
+      simIndex.toks = new Map();
+      simIndex.anchors = new Map();
+      state.rawItems.forEach(function (item) {
+        if (item.form) return;
+        const T = titleTokens(item.title);
+        simIndex.toks.set(item, T);
+        simIndex.anchors.set(item, anchorTokens(item.title, T));
+        T.forEach(function (word) { simIndex.df.set(word, (simIndex.df.get(word) || 0) + 1); });
+      });
+    }
+
+    function tokenWeight(word) {
+      return 1 / Math.max(1, simIndex.df.get(word) || 1);
+    }
+
+    function itemTokens(item) {
+      let T = simIndex.toks.get(item);
+      if (!T) { T = titleTokens(item.title); simIndex.toks.set(item, T); }
+      return T;
+    }
+
+    function itemAnchors(item) {
+      let A = simIndex.anchors.get(item);
+      if (!A) { A = anchorTokens(item.title, itemTokens(item)); simIndex.anchors.set(item, A); }
+      return A;
+    }
+
+    function isSimilarNews(a, b) {
+      if (a.form || b.form) return false;
+      if (tickerKey(a.title) !== tickerKey(b.title)) return false;
+      const anchorsA = itemAnchors(a);
+      const anchorsB = itemAnchors(b);
+      if (anchorsA.size && anchorsB.size) {
+        let shared = false;
+        anchorsA.forEach(function (word) { if (anchorsB.has(word)) shared = true; });
+        if (!shared) return false;
+      }
+      const A = itemTokens(a);
+      const B = itemTokens(b);
+      if (A.size < 3 || B.size < 3) return false;
+      let inter = 0;
+      let wInter = 0;
+      let wUnion = 0;
+      A.forEach(function (word) {
+        const g = tokenWeight(word);
+        wUnion += g;
+        if (B.has(word)) { inter += 1; wInter += g; }
+      });
+      B.forEach(function (word) { if (!A.has(word)) wUnion += tokenWeight(word); });
+      const jac = inter / (A.size + B.size - inter);
+      const wjac = wUnion ? wInter / wUnion : 0;
+      return wjac >= 0.22 || jac >= 0.5;
+    }
+
+    // ============================================================
+    // GPT(ChatGPT-User)がBOT対策で読めない可能性が高い媒体。
+    // 2026-07-03 実測: robots.txt拒否 or 403/401/429/接続拒否だったもの+定番ペイウォール。
+    // ユーザーは詳細パネルの「この媒体は読めなかった」で追加、「解除」で
+    // このリストより優先される許可指定ができる(サーバー同期)。
+    // ============================================================
+    const UNREADABLE_SOURCE_PATTERNS = [
+      /seeking alpha/i,
+      /barron/i,
+      /nasdaq/i,
+      /hpcwire/i,
+      /data center dynamics/i,
+      /yahoo/i,
+      /\bmsn\b/i,
+      /moomoo/i,
+      /wall street journal|\bwsj\b/i,
+      /bloomberg/i,
+      /reuters/i,
+      /investor'?s business daily/i
+    ];
+
+    function normalizeSourceKey(name) {
+      return String(name || "").toLowerCase().replace(/[\s　]+/g, " ").trim();
+    }
+
+    // 収集品質フィルタ。watch-ionq.jsにも同じロジックあり(変更時は両方)。
+    // スパム媒体 + ジャンクタイトル + 文脈なし短タイトルを除外する。
+    const EXCLUDED_SOURCE_PATTERNS = [
+      /\bmshale\b/i,
+      /\bad hoc news\b/i,
+      /\bpluang\b/i,
+      /stock traders daily/i,
+      /chartmill/i,
+      /marketbeat/i
+    ];
+    const JUNK_TITLE_PATTERNS = [
+      /\([A-Za-z0-9]{8,12}\)\s*(-|$)/,
+      /stock forum and discussion/i,
+      /stock quote price|price and forecast\b/i,
+      /depositary receipts/i
+    ];
+
+    function isExcludedSource(item) {
+      const text = (item.source || "") + " " + (item.title || "");
+      if (EXCLUDED_SOURCE_PATTERNS.some(function (re) { return re.test(text); })) return true;
+      if (JUNK_TITLE_PATTERNS.some(function (re) { return re.test(item.title || ""); })) return true;
+      if (!item.form && String(item.title || "").trim().split(/\s+/).length <= 2) return true;
+      return false;
+    }
+
+    function isUnreadableSource(name) {
+      const key = normalizeSourceKey(name);
+      if (!key) return false;
+      if (state.allowedSources.has(key)) return false;
+      if (state.blockedSources.has(key)) return true;
+      return UNREADABLE_SOURCE_PATTERNS.some(function (re) { return re.test(key); });
+    }
+
+    // グループ内に読める媒体が1つでもあれば「読める」扱い
+    // (同じ記事を読めるURLがあるなら省く理由がないため)。
+    function itemUnreadable(item) {
+      if (item.form) return false; // SEC本文はEDGARで読める
+      return (item.groupItems || [item]).every(function (member) {
+        return isUnreadableSource(member.source);
+      });
+    }
+
+    async function toggleBlockedSource() {
+      const item = findItem(state.selectedId);
+      if (!item || !item.source) return;
+      const key = normalizeSourceKey(item.source);
+      const wasUnreadable = isUnreadableSource(item.source);
+      if (wasUnreadable) {
+        state.allowedSources.add(key);
+        state.blockedSources.delete(key);
+      } else {
+        state.blockedSources.add(key);
+        state.allowedSources.delete(key);
+      }
+      updateBlockSourceButton(item);
+      renderFeed();
+      el.copyStatus.innerHTML = wasUnreadable
+        ? "<span class=\"ok\">「" + escapeHtml(item.source) + "」を読める扱いに戻しました</span>"
+        : "<span class=\"ok\">「" + escapeHtml(item.source) + "」を読めない媒体として記録しました</span>";
+      try {
+        await fetch(postedEndpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(wasUnreadable ? { unblockSource: item.source } : { blockSource: item.source })
+        });
+      } catch (error) {
+        // 失敗してもローカル表示は維持。次回開いた時にサーバー状態へ戻る。
+      }
+    }
+
+    function updateBlockSourceButton(item) {
+      if (!item || !item.source) {
+        el.blockSource.textContent = "この媒体は読めなかった";
+        return;
+      }
+      el.blockSource.textContent = isUnreadableSource(item.source)
+        ? "「" + item.source + "」を読める扱いに戻す"
+        : "「" + item.source + "」は読めなかった";
+    }
+
+    function isDirectlyPosted(item) {
+      return state.posted.has(item.id) || (item.legacyId && state.posted.has(item.legacyId));
+    }
+
+    // 投稿済みチェックの状態が変わるたびに呼び、
+    // 「投稿済みの記事と類似する未チェック記事」へフラグを伝播する。
+    // 後から届いた言い換え記事も、既存チェックを引き継いで投稿済み表示になる。
+    function refreshSimilarPostedFlags() {
+      const postedNews = state.rawItems.filter(function (item) { return !item.form && isDirectlyPosted(item); });
+      state.rawItems.forEach(function (item) {
+        item.similarPosted = false;
+        if (item.form || isDirectlyPosted(item)) return;
+        item.similarPosted = postedNews.some(function (posted) { return isSimilarNews(item, posted); });
+      });
+    }
+
+    function isFreshItem(item) {
+      const value = item.publishedAt || item.acceptedAt || item.filingDate || item.reportDate || "";
+      const ms = Date.parse(value);
+      if (!Number.isFinite(ms)) return true;
+      return Date.now() - ms <= state.maxAgeHours * 60 * 60 * 1000;
+    }
+
+    function signalText(item) {
+      return [
+        item.title,
+        item.source,
+        item.label,
+        item.form,
+        item.description,
+        item.companyName,
+        item.ticker
+      ].join(" ").toLowerCase();
+    }
+
+    function getSignalBadges(item) {
+      const text = signalText(item);
+      const badges = [];
+      const form = String(item.form || "").toUpperCase();
+
+      if (isMarketMovingCandidate(item)) badges.push("株価材料");
+      if (/breakthrough|logical qubit|error correction|fault tolerant|quantum advantage|qubit|qpu|fidelity|gate|ion trap|trapped ion|superconducting|photonic|laser|amplifier|cryogenic|modular|algorithm/.test(text)) badges.push("技術材料");
+      if (/contract|award|deal|order|booking|bookings|backlog|partnership|strategic|collaboration|customer|deployment|government|defense|commercial|production|data center/.test(text)) badges.push("事業材料");
+      if (/funding|raises|raised|financing|offering|convertible|cash|debt|equity|acquisition|merger|investment|institutional investor|hedge fund|asset manager|etf|holdings|stake|portfolio/.test(text)) badges.push("資金材料");
+      if (/^(8-K|10-Q|10-K|S-3|424B|13D|13G|SC 13|DEF 14A)/.test(form) || item.category === "sec" || item.category === "competitor") badges.push("SEC/開示");
+      if (!badges.length && item.category === "quantum") badges.push("業界材料");
+      if (!badges.length && item.category === "news") badges.push("ニュース");
+
+      return Array.from(new Set(badges)).slice(0, 3);
+    }
+
+    function renderSignalBadges(item) {
+      return getSignalBadges(item).map(function (label) {
+        return "<span class=\"badge signal\">" + escapeHtml(label) + "</span>";
+      }).join("");
+    }
+
+    function isMarketMovingCandidate(item) {
+      const text = signalText(item);
+
+      if (!text.trim()) return false;
+
+      const form = String(item.form || "").toUpperCase();
+      if (/^(8-K|10-Q|10-K|S-3|424B|13D|13G|SC 13|DEF 14A)/.test(form)) return true;
+
+      const strongKeywords = [
+        "earnings", "revenue", "guidance", "results", "quarterly", "annual",
+        "contract", "award", "deal", "order", "booking", "bookings", "backlog",
+        "partnership", "strategic", "collaboration", "customer", "deployment",
+        "government", "defense", "army", "navy", "air force", "darpa", "doe", "nasa",
+        "funding", "raises", "raised", "financing", "offering", "convertible",
+        "acquisition", "merger", "buyout", "investment",
+        "analyst", "upgrade", "downgrade", "price target", "rating", "institutional investor", "hedge fund", "asset manager", "etf", "holdings", "stake", "portfolio",
+        "breakthrough", "logical qubit", "error correction", "fault tolerant",
+        "quantum advantage", "commercial", "production", "data center"
+      ];
+
+      const quantumTickers = [
+        "$ionq", "ionq", "$rgti", "rigetti", "$qbts", "d-wave", "$qubt",
+        "quantinuum", "ibm quantum", "google quantum", "microsoft quantum",
+        "aws braket", "nvidia quantum"
+      ];
+
+      const hasStrong = strongKeywords.some(function (word) { return text.includes(word); });
+      const hasTicker = quantumTickers.some(function (word) { return text.includes(word); });
+
+      if (hasStrong && hasTicker) return true;
+      if (item.category === "ir" || item.category === "sec" || item.category === "competitor") return hasStrong || hasTicker;
+      return hasStrong && /quantum|qubit|qpu|ion trap|trapped ion|superconducting|photonic/.test(text);
+    }
+
+    function formatTime(value) {
+      if (!value) return "";
+      const ms = Date.parse(value);
+      if (!Number.isFinite(ms)) return String(value).slice(0, 16);
+      return new Intl.DateTimeFormat("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      }).format(new Date(ms));
+    }
+
+    function errorBox(title, message, url) {
+      return [
+        "<div class=\"empty\">",
+        "<div class=\"warn\">" + escapeHtml(title) + "</div>",
+        "<div>" + escapeHtml(message || "") + "</div>",
+        "<div class=\"muted\">" + escapeHtml(url || "") + "</div>",
+        "</div>"
+      ].join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+</html>
